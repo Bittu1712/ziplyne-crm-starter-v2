@@ -1,0 +1,71 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+model Lead {
+  id            String   @id @default(cuid())
+  firstName     String?
+  lastName      String?
+  email         String?
+  phone         String?
+  linkedinUrl   String?
+  company       String?
+  domain        String?
+  sourceType    String
+  sourceDetail  String?
+  campaign      String?
+  utmSource     String?
+  utmMedium     String?
+  utmCampaign   String?
+  referrerUrl   String?
+  landingPage   String?
+  pagesViewed   Int      @default(0)
+  repaiIntent   Int?
+  interest      String?
+  notes         String?
+  owner         String?
+  status        String   @default("New")
+  fitScore      Int      @default(0)
+  intentScore   Int      @default(0)
+  leadScore     Int      @default(0)
+  scoreBand     String   @default("Cold")
+  firstSeenAt   DateTime @default(now())
+  lastSeenAt    DateTime @updatedAt
+
+  activities    Activity[]
+  touchpoints   Touchpoint[]
+
+  @@index([email])
+  @@index([domain])
+  @@index([owner])
+  @@index([status])
+  @@index([scoreBand])
+  @@index([firstSeenAt])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  leadId    String?
+  type      String
+  subject   String?
+  body      String?
+  actor     String?
+  outcome   String?
+  createdAt DateTime @default(now())
+  lead      Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model Touchpoint {
+  id           String   @id @default(cuid())
+  leadId       String?
+  sessionId    String?
+  event        String?
+  summary      String?
+  transcriptId String?
+  firstSeenAt  DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+  data         Json?
+  lead         Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
